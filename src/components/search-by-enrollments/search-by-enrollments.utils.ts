@@ -1,4 +1,4 @@
-import { composeJson } from '../../cohort-builder.utils';
+import { composeJson, formatDate } from '../../cohort-builder.utils';
 import { type DropdownValue } from '../../types';
 
 interface EnrollmentsSearchParams {
@@ -51,12 +51,36 @@ export const getQueryDetails = ({
   return queryDetails;
 };
 
-export const getDescription = ({ selectedPrograms, selectedLocations }: EnrollmentsSearchParams) => {
+// Worded like the dates of an encounter or drug order search.
+const describeDates = (label: string, onOrAfter: string, onOrBefore: string) => {
+  if (onOrAfter && onOrBefore) {
+    return `, ${label} from ${formatDate(onOrAfter)} to ${formatDate(onOrBefore)}`;
+  }
+  if (onOrAfter) {
+    return `, ${label} on or after ${formatDate(onOrAfter)}`;
+  }
+  if (onOrBefore) {
+    return `, ${label} on or before ${formatDate(onOrBefore)}`;
+  }
+  return '';
+};
+
+export const getDescription = ({
+  enrolledOnOrAfter,
+  enrolledOnOrBefore,
+  completedOnOrAfter,
+  completedOnOrBefore,
+  selectedPrograms,
+  selectedLocations,
+}: EnrollmentsSearchParams) => {
   let description = `Patients enrolled in ${selectedPrograms?.map((location) => location.label).join(', ')}`;
 
   if (selectedLocations?.length) {
     description = description + ` at ${selectedLocations?.map((location) => location.label).join(', ')}`;
   }
+
+  description += describeDates('enrolled', enrolledOnOrAfter, enrolledOnOrBefore);
+  description += describeDates('completed', completedOnOrAfter, completedOnOrBefore);
 
   return description;
 };
