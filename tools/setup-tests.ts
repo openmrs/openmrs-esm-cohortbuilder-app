@@ -20,3 +20,10 @@ window.matchMedia = vi.fn().mockImplementation((query) => ({
 
 // https://github.com/jsdom/jsdom/issues/1695
 window.HTMLElement.prototype.scrollIntoView = function () {};
+
+// Carbon components observe their dimensions in layout effects.
+global.ResizeObserver = class ResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+};
