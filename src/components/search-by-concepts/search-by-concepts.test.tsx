@@ -205,13 +205,16 @@ describe('Test the search by concept component', () => {
     const mockSubmit = vi.fn();
     const defaultGetConcepts = mockGetConcepts.getMockImplementation();
     mockGetConcepts.mockImplementation(() => Promise.resolve([{ ...concepts[0], hl7Abbrev, name: 'Some concept' }]));
-    render(<SearchByConcepts onSubmit={mockSubmit} />);
+    try {
+      render(<SearchByConcepts onSubmit={mockSubmit} />);
 
-    await user.type(screen.getByPlaceholderText('Search Concepts'), 'some concept');
-    await user.click(await screen.findByText('Some concept'));
-    await user.click(screen.getByTestId('search-btn'));
+      await user.type(screen.getByPlaceholderText('Search Concepts'), 'some concept');
+      await user.click(await screen.findByText('Some concept'));
+      await user.click(screen.getByTestId('search-btn'));
+    } finally {
+      mockGetConcepts.mockImplementation(defaultGetConcepts);
+    }
 
-    mockGetConcepts.mockImplementation(defaultGetConcepts);
     expect(mockSubmit.mock.calls[0][0].query.rowFilters[0].key).toBe(
       `reporting.library.cohortDefinition.builtIn.${definition}`,
     );
