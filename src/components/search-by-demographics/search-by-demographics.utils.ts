@@ -20,8 +20,8 @@ interface Value {
 
 interface Demographics {
   gender: string;
-  minAge: number;
-  maxAge: number;
+  minAge: number | '';
+  maxAge: number | '';
   birthDayStartDate: string;
   birthDayEndDate: string;
   livingStatus: string;

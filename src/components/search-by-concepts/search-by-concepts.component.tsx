@@ -60,8 +60,8 @@ const types = {
 const SearchByConcepts: React.FC<SearchByProps> = ({ onSubmit }) => {
   const { t } = useTranslation();
   const [concept, setConcept] = useState<Concept | null>(null);
-  const [lastDays, setLastDays] = useState(0);
-  const [lastMonths, setLastMonths] = useState(0);
+  const [lastDays, setLastDays] = useState<number | ''>('');
+  const [lastMonths, setLastMonths] = useState<number | ''>('');
   // Empty until a value is entered, so that a search for 0 keeps its value.
   const [operatorValue, setOperatorValue] = useState<number | ''>('');
   const [operator, setOperator] = useState('LESS_THAN');
@@ -130,11 +130,11 @@ const SearchByConcepts: React.FC<SearchByProps> = ({ onSubmit }) => {
 
   const handleReset = () => {
     setConcept(null);
-    setLastDays(0);
+    setLastDays('');
     setSearchText('');
     setOnOrAfter('');
     setOnOrBefore('');
-    setLastMonths(0);
+    setLastMonths('');
     setOperatorValue('');
     setOperator('LESS_THAN');
     setTimeModifier('ANY');
@@ -142,8 +142,10 @@ const SearchByConcepts: React.FC<SearchByProps> = ({ onSubmit }) => {
 
   // "Within the last" is the start of the period, so it maps to onOrAfter.
   const getOnOrAfter = () => {
-    if (lastDays > 0 || lastMonths > 0) {
-      return dayjs().subtract(lastDays, 'days').subtract(lastMonths, 'months').format();
+    const days = Number(lastDays);
+    const months = Number(lastMonths);
+    if (days > 0 || months > 0) {
+      return dayjs().subtract(days, 'days').subtract(months, 'months').format();
     }
   };
 
@@ -250,6 +252,7 @@ const SearchByConcepts: React.FC<SearchByProps> = ({ onSubmit }) => {
         <Column className={styles.dateRange}>
           <Column>
             <NumberInput
+              allowEmpty
               hideSteppers
               id="last-months"
               data-testid="last-months"
@@ -257,11 +260,12 @@ const SearchByConcepts: React.FC<SearchByProps> = ({ onSubmit }) => {
               invalidText={t('numberIsNotValid', 'Number is not valid')}
               min={0}
               value={lastMonths}
-              onChange={(event, { value }) => setLastMonths(Number(value))}
+              onChange={(event, { value }) => setLastMonths(value === '' ? '' : Number(value))}
             />
           </Column>
           <Column>
             <NumberInput
+              allowEmpty
               hideSteppers
               label={t('lastDays', 'and / or days')}
               id="last-days"
@@ -269,7 +273,7 @@ const SearchByConcepts: React.FC<SearchByProps> = ({ onSubmit }) => {
               invalidText={t('numberIsNotValid', 'Number is not valid')}
               min={0}
               value={lastDays}
-              onChange={(event, { value }) => setLastDays(Number(value))}
+              onChange={(event, { value }) => setLastDays(value === '' ? '' : Number(value))}
             />
           </Column>
         </Column>
