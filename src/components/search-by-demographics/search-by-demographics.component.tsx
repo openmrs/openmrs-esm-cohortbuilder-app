@@ -14,8 +14,8 @@ const SearchByDemographics: React.FC<SearchByProps> = ({ onSubmit }) => {
   const [gender, setGender] = useState('all');
   const [birthDayStartDate, setBirthDayStartDate] = useState('');
   const [birthDayEndDate, setBirthDayEndDate] = useState('');
-  const [minAge, setMinAge] = useState(0);
-  const [maxAge, setMaxAge] = useState(0);
+  const [minAge, setMinAge] = useState<number | ''>('');
+  const [maxAge, setMaxAge] = useState<number | ''>('');
   const [isLoading, setIsLoading] = useState(false);
 
   const genders = [
@@ -52,8 +52,8 @@ const SearchByDemographics: React.FC<SearchByProps> = ({ onSubmit }) => {
   const reset = () => {
     setGender('all');
     setLivingStatus('alive');
-    setMaxAge(0);
-    setMinAge(0);
+    setMaxAge('');
+    setMinAge('');
     setBirthDayEndDate('');
     setBirthDayStartDate('');
   };
@@ -107,18 +107,20 @@ const SearchByDemographics: React.FC<SearchByProps> = ({ onSubmit }) => {
         <Column className={styles.age}>
           <Column>
             <NumberInput
+              allowEmpty
               data-testid="minAge"
               hideSteppers
               id="minAge"
               invalidText={t('minAgeIsNotValid', 'The age must be greater than 0')}
               label={t('ageBetween', 'Age between')}
               min={0}
-              onChange={(event, { value }) => setMinAge(Number(value))}
+              onChange={(event, { value }) => setMinAge(value === '' ? '' : Number(value))}
               value={minAge}
             />
           </Column>
           <Column>
             <NumberInput
+              allowEmpty
               data-testid="maxAge"
               hideSteppers
               id="maxAge"
@@ -126,7 +128,7 @@ const SearchByDemographics: React.FC<SearchByProps> = ({ onSubmit }) => {
               label={t('and', 'and')}
               max={200}
               min={0}
-              onChange={(event, { value }) => setMaxAge(Number(value))}
+              onChange={(event, { value }) => setMaxAge(value === '' ? '' : Number(value))}
               value={maxAge}
             />
           </Column>

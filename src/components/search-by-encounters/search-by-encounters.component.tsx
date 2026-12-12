@@ -12,8 +12,8 @@ import styles from './search-by-encounters.style.scss';
 
 const SearchByEncounters: React.FC<SearchByProps> = ({ onSubmit }) => {
   const { t } = useTranslation();
-  const [atLeastCount, setAtLeastCount] = useState(0);
-  const [atMostCount, setAtMostCount] = useState(0);
+  const [atLeastCount, setAtLeastCount] = useState<number | ''>('');
+  const [atMostCount, setAtMostCount] = useState<number | ''>('');
   const { encounterTypes, encounterTypesError } = useEncounterTypes();
   const [selectedEncounterTypes, setSelectedEncounterTypes] = useState<DropdownValue[]>([]);
   const [encounterLocations, setEncounterLocations] = useState<DropdownValue[]>([]);
@@ -67,8 +67,8 @@ const SearchByEncounters: React.FC<SearchByProps> = ({ onSubmit }) => {
     setSelectedEncounterTypes([]);
     setEncounterForms([]);
     setEncounterLocations([]);
-    setAtLeastCount(0);
-    setAtMostCount(0);
+    setAtLeastCount('');
+    setAtMostCount('');
     setOnOrBefore('');
     setOnOrAfter('');
   };
@@ -124,6 +124,7 @@ const SearchByEncounters: React.FC<SearchByProps> = ({ onSubmit }) => {
         <Column className={styles.encounterRange}>
           <div className={styles.multipleInputs}>
             <NumberInput
+              allowEmpty
               hideSteppers
               id="atLeastCount"
               data-testid="atLeastCount"
@@ -131,11 +132,12 @@ const SearchByEncounters: React.FC<SearchByProps> = ({ onSubmit }) => {
               min={0}
               size="sm"
               value={atLeastCount}
-              onChange={(event, { value }) => setAtLeastCount(Number(value))}
+              onChange={(event, { value }) => setAtLeastCount(value === '' ? '' : Number(value))}
             />
           </div>
           <div className={styles.multipleInputs}>
             <NumberInput
+              allowEmpty
               hideSteppers
               id="atMostCount"
               data-testid="atMostCount"
@@ -143,7 +145,7 @@ const SearchByEncounters: React.FC<SearchByProps> = ({ onSubmit }) => {
               min={0}
               size="sm"
               value={atMostCount}
-              onChange={(event, { value }) => setAtMostCount(Number(value))}
+              onChange={(event, { value }) => setAtMostCount(value === '' ? '' : Number(value))}
             />
           </div>
         </Column>

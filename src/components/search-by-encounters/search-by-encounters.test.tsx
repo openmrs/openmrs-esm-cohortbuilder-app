@@ -281,7 +281,7 @@ describe('Test the search by encounters component', () => {
     await user.click(screen.getByTestId('reset-btn'));
 
     expect(screen.queryAllByRole('button', { name: /clear all selected items/i })).toHaveLength(0);
-    expect(screen.getByRole('spinbutton', { name: /at least/i })).toHaveValue(0);
+    expect(screen.getByRole('spinbutton', { name: /at least/i })).toHaveValue(null);
     await user.click(screen.getByText(/select encounter types/i));
     await user.click(screen.getByText(/visit note/i));
     await user.keyboard('{Escape}');
@@ -290,6 +290,34 @@ describe('Test the search by encounters component', () => {
     expect(mockSubmit.mock.calls[0][0].query.rowFilters[0].parameterValues).toEqual({
       encounterTypeList: [mockEncounterTypes[3].value],
     });
+  });
+
+  it('leaves the encounter counts empty, not 0, when they are cleared', async () => {
+    const user = userEvent.setup();
+    mockUseForms.mockImplementation(() => ({ forms: mockForms, isLoading: false, formsError: undefined }));
+    mockUseEncounterTypes.mockImplementation(() => ({
+      encounterTypes: mockEncounterTypes,
+      isLoading: false,
+      encounterTypesError: undefined,
+    }));
+    mockUseLocations.mockImplementation(() => ({
+      locations: mockLocations,
+      isLoading: false,
+      locationsError: undefined,
+    }));
+    render(<SearchByEncounters onSubmit={vi.fn()} />);
+
+    for (const name of [/at least/i, /upto this many/i]) {
+      const input = screen.getByRole('spinbutton', { name });
+      expect(input).toHaveValue(null);
+
+      await user.type(input, '3');
+      await user.clear(input);
+      expect(input).toHaveValue(null);
+
+      await user.type(input, '5');
+      expect(input).toHaveValue(5);
+    }
   });
 });
 
