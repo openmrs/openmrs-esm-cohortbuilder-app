@@ -127,6 +127,34 @@ describe('Test the search by demographics component', () => {
 
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: 'Alive' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByTestId('minAge')).toHaveValue(null);
+    expect(screen.getByTestId('maxAge')).toHaveValue(null);
+    await user.click(screen.getByTestId('search-btn'));
+    expect(mockSubmit.mock.calls[0]).toEqual(untouchedSubmit.mock.calls[0]);
+    vi.useRealTimers();
+  });
+
+  it('leaves the age fields empty, not 0, when they are cleared', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-17T15:30:00Z'));
+    const user = userEvent.setup();
+    const untouchedSubmit = vi.fn();
+    const { unmount } = render(<SearchByDemographics onSubmit={untouchedSubmit} />);
+    await user.click(screen.getByTestId('search-btn'));
+    unmount();
+
+    const mockSubmit = vi.fn();
+    render(<SearchByDemographics onSubmit={mockSubmit} />);
+
+    for (const testId of ['minAge', 'maxAge']) {
+      const input = screen.getByTestId(testId);
+      expect(input).toHaveValue(null);
+
+      await user.type(input, '15');
+      await user.clear(input);
+      expect(input).toHaveValue(null);
+    }
+
     await user.click(screen.getByTestId('search-btn'));
     expect(mockSubmit.mock.calls[0]).toEqual(untouchedSubmit.mock.calls[0]);
     vi.useRealTimers();
