@@ -249,6 +249,18 @@ describe('Test the search by concept component', () => {
     }
   });
 
+  it('empties the months and days fields on Reset', async () => {
+    const user = userEvent.setup();
+    render(<SearchByConcepts onSubmit={vi.fn()} />);
+
+    await user.type(screen.getByTestId('last-months'), '4');
+    await user.type(screen.getByTestId('last-days'), '15');
+    await user.click(screen.getByTestId('reset-btn'));
+
+    expect(screen.getByTestId('last-months')).toHaveValue(null);
+    expect(screen.getByTestId('last-days')).toHaveValue(null);
+  });
+
   it('starts a numeric concept with an empty value and searches without one until a value is entered', async () => {
     const user = userEvent.setup();
     const mockSubmit = vi.fn();
