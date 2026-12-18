@@ -66,8 +66,9 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({ isHistoryUpdated, setIsHi
     const updatedSearchResults = [...searchResults].filter(
       (searchResult, index) => index != searchResults.indexOf(selectedSearchItem),
     );
-    setSearchResults(updatedSearchResults);
     window.sessionStorage.setItem('openmrsHistory', JSON.stringify(updatedSearchResults));
+    // Read the history back so that the numbers shown match the positions a composition uses
+    setSearchResults(getSearchHistory());
   };
 
   const launchClearSearchHistoryModal = () => {
