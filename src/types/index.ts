@@ -95,8 +95,8 @@ export interface Response {
 export interface EncounterDetails {
   onOrAfter: string;
   onOrBefore: string;
-  atLeastCount: number;
-  atMostCount: number;
+  atLeastCount: number | '';
+  atMostCount: number | '';
   encounterForms: DropdownValue[];
   encounterLocations: DropdownValue[];
   selectedEncounterTypes: DropdownValue[];

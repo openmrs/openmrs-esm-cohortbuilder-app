@@ -207,11 +207,11 @@ describe('Test the search by enrollments component', () => {
     await user.click(screen.getByText(mockLocations[2].label));
     await user.click(screen.getByText(/select programs/i));
     await user.click(screen.getByText(mockPrograms[0].label));
-    expect(screen.getAllByTitle(/clear all selected items/i)).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /^clear (all )?selected items?$/i })).toHaveLength(2);
 
     await user.click(screen.getByTestId('reset-btn'));
 
-    expect(screen.queryByTitle(/clear all selected items/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^clear (all )?selected items?$/i })).not.toBeInTheDocument();
     await user.click(screen.getByTestId('search-btn'));
     await waitFor(() => expect(mockSubmit).toHaveBeenCalledTimes(1));
     expect(mockSubmit.mock.calls[0][1]).not.toContain(mockPrograms[0].label);
