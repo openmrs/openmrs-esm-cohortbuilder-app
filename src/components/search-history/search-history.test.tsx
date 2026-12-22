@@ -1,9 +1,11 @@
 import React from 'react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { showModal } from '@openmrs/esm-framework';
+import { createCompositionQuery } from '../composition/composition.utils';
 import SearchHistory from './search-history.component';
+import type * as SearchHistoryUtils from './search-history.utils';
 
 const mockGetSearchHistory = vi.fn();
 
@@ -152,5 +154,37 @@ describe('Test the search history component', () => {
     updateHistory(history);
     expect(screen.getByText('Search 1')).toBeInTheDocument();
     expect(screen.queryByText('Search 11')).not.toBeInTheDocument();
+  });
+
+  it('should renumber the searches after a delete, so that a composition uses the search shown', async () => {
+    const user = userEvent.setup();
+    const { getSearchHistory } = await vi.importActual<typeof SearchHistoryUtils>('./search-history.utils');
+    mockGetSearchHistory.mockImplementation(getSearchHistory);
+    window.sessionStorage.setItem(
+      'openmrsHistory',
+      JSON.stringify(
+        ['A', 'B', 'C'].map((name) => ({
+          description: `Search ${name}`,
+          patients: [],
+          parameters: { rowFilters: [{ key: `filter-${name}` }], customRowFilterCombination: '1' },
+        })),
+      ),
+    );
+
+    render(<SearchHistory isHistoryUpdated={true} setIsHistoryUpdated={vi.fn()} />);
+
+    await user.click(screen.getAllByRole('button', { name: /options/i })[0]);
+    await user.click(screen.getByText(/delete from history/i));
+    const { onRemove } = vi.mocked(showModal).mock.lastCall[1] as { onRemove: () => Promise<void> };
+    await act(onRemove);
+
+    expect(screen.queryByText('Search A')).not.toBeInTheDocument();
+    const rowB = screen.getByRole('row', { name: /search b/i });
+    const rowC = screen.getByRole('row', { name: /search c/i });
+    expect(within(rowB).getByText('1')).toBeInTheDocument();
+    expect(within(rowC).getByText('2')).toBeInTheDocument();
+
+    expect(createCompositionQuery('1').query.rowFilters).toEqual([{ key: 'filter-B' }]);
+    expect(createCompositionQuery('2').query.rowFilters).toEqual([{ key: 'filter-C' }]);
   });
 });
