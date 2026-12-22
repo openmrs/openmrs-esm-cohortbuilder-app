@@ -27,6 +27,9 @@ interface Demographics {
   livingStatus: string;
 }
 
+/** Whether an age field has a value. An empty field is `''`, and 0 is an age (under a year old). */
+const isAge = (age: number | ''): age is number => typeof age === 'number' && Number.isFinite(age);
+
 export const getDescription = ({
   gender,
   minAge,
@@ -36,11 +39,13 @@ export const getDescription = ({
   livingStatus,
 }: Demographics) => {
   let description = gender != 'all' ? `${gender === 'males' ? 'Male' : 'Female'} Patients` : 'All Patients';
-  if (minAge || maxAge) {
-    if (minAge && maxAge) {
+  const hasMinAge = isAge(minAge);
+  const hasMaxAge = isAge(maxAge);
+  if (hasMinAge || hasMaxAge) {
+    if (hasMinAge && hasMaxAge) {
       description += ` with ages between ${minAge} and ${maxAge}`;
     } else {
-      description += minAge ? ` with minimum age of ${minAge}` : ` with maximum age of ${maxAge}`;
+      description += hasMinAge ? ` with minimum age of ${minAge}` : ` with maximum age of ${maxAge}`;
     }
     description += ' years';
   }
@@ -68,18 +73,18 @@ export const getQueryDetails = ({
   livingStatus,
 }: Demographics) => {
   const searchParameters: DemographicsSearchParams = { gender };
+  const hasMinAge = isAge(minAge);
+  const hasMaxAge = isAge(maxAge);
 
-  if (minAge && maxAge) {
+  if (hasMinAge && hasMaxAge) {
     searchParameters.ageRangeOnDate = [
       { name: 'minAge', value: minAge },
       { name: 'maxAge', value: maxAge },
     ];
-  } else {
-    if (minAge) {
-      searchParameters.atLeastAgeOnDate = [{ name: 'minAge', value: minAge }];
-    } else {
-      searchParameters.upToAgeOnDate = [{ name: 'maxAge', value: maxAge }];
-    }
+  } else if (hasMinAge) {
+    searchParameters.atLeastAgeOnDate = [{ name: 'minAge', value: minAge }];
+  } else if (hasMaxAge) {
+    searchParameters.upToAgeOnDate = [{ name: 'maxAge', value: maxAge }];
   }
   if (birthDayStartDate || birthDayEndDate) {
     searchParameters.bornDuringPeriod = [

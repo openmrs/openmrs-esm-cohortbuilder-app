@@ -111,7 +111,7 @@ const SearchByDemographics: React.FC<SearchByProps> = ({ onSubmit }) => {
               data-testid="minAge"
               hideSteppers
               id="minAge"
-              invalidText={t('minAgeIsNotValid', 'The age must be greater than 0')}
+              invalidText={t('minAgeIsNotValid', "The age can't be less than 0")}
               label={t('ageBetween', 'Age between')}
               min={0}
               onChange={(event, { value }) => setMinAge(value === '' ? '' : Number(value))}

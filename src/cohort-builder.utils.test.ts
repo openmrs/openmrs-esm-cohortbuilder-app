@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { composeJson, convertToCSV, queryDescriptionBuilder } from './cohort-builder.utils';
+import { composeJson, convertToCSV, isNullValues, queryDescriptionBuilder } from './cohort-builder.utils';
 import type { Patient } from './types';
 
 describe('composeJson', () => {
@@ -12,6 +12,18 @@ describe('composeJson', () => {
         key: 'reporting.library.patientDataDefinition.builtIn.preferredIdentifier.identifier',
       }),
     );
+  });
+});
+
+describe('isNullValues', () => {
+  it('keeps a search parameter whose value is 0', () => {
+    expect(isNullValues([{ name: 'maxAge', value: 0 }])).toBe(false);
+  });
+
+  it('leaves out a search parameter without a value', () => {
+    expect(isNullValues([{ name: 'maxAge', value: '' }])).toBe(true);
+    expect(isNullValues([{ name: 'maxAge', value: undefined }])).toBe(true);
+    expect(isNullValues([{ name: 'maxAge', value: null }])).toBe(true);
   });
 });
 
