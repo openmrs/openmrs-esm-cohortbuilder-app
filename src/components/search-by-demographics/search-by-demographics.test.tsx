@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import SearchByDemographics from './search-by-demographics.component';
-import { getDescription } from './search-by-demographics.utils';
+import { getDescription, getQueryDetails } from './search-by-demographics.utils';
 
 const expectedQuery = {
   query: {
@@ -161,16 +161,53 @@ describe('Test the search by demographics component', () => {
   });
 });
 
-describe('getDescription birth date formatting', () => {
-  const baseDemographics = {
-    gender: 'all',
-    minAge: 0,
-    maxAge: 0,
-    birthDayStartDate: '',
-    birthDayEndDate: '',
-    livingStatus: '',
-  };
+const baseDemographics = {
+  gender: 'all',
+  minAge: '' as const,
+  maxAge: '' as const,
+  birthDayStartDate: '',
+  birthDayEndDate: '',
+  livingStatus: '',
+};
 
+describe('searching by an age of 0', () => {
+  const ageFilter = (query, key: string) =>
+    query.rowFilters.find((filter) => filter.key === `reporting.library.cohortDefinition.builtIn.${key}`);
+
+  it('finds babies under a year old with a maximum age of 0', async () => {
+    const user = userEvent.setup();
+    const mockSubmit = vi.fn();
+    render(<SearchByDemographics onSubmit={mockSubmit} />);
+
+    await user.type(screen.getByTestId('maxAge'), '0');
+    await user.click(screen.getByTestId('search-btn'));
+
+    const [{ query }, description] = mockSubmit.mock.calls[0];
+    expect(ageFilter(query, 'upToAgeOnDate').parameterValues).toEqual({ maxAge: 0 });
+    expect(query.customRowFilterCombination).toBe('1 AND NOT 2');
+    expect(description).toBe('All Patients with maximum age of 0 years that are alive');
+  });
+
+  it('keeps a minimum age of 0 in an age range', () => {
+    const { query } = getQueryDetails({ ...baseDemographics, minAge: 0, maxAge: 2 });
+
+    expect(ageFilter(query, 'ageRangeOnDate').parameterValues).toEqual({ minAge: 0, maxAge: 2 });
+    expect(getDescription({ ...baseDemographics, minAge: 0, maxAge: 2 })).toBe(
+      'All Patients with ages between 0 and 2 years',
+    );
+  });
+
+  it('searches every age when both age fields are empty', () => {
+    const { query } = getQueryDetails(baseDemographics);
+
+    expect(query.rowFilters.map((filter) => filter.key)).toEqual([
+      'reporting.library.cohortDefinition.builtIn.diedDuringPeriod',
+    ]);
+    expect(getDescription(baseDemographics)).toBe('All Patients');
+  });
+});
+
+describe('getDescription birth date formatting', () => {
   it('formats both birth dates when start and end dates are set', () => {
     const description = getDescription({
       ...baseDemographics,

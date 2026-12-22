@@ -34,7 +34,9 @@ export const composeJson = (searchParameters) => {
 
 export const isNullValues = (fieldValues) => {
   if (Array.isArray(fieldValues) && fieldValues.length >= 1) {
-    return !fieldValues[0].value;
+    // 0 is a value to search by, such as a maximum age of 0 for babies under a year old.
+    const { value } = fieldValues[0];
+    return !value && value !== 0;
   }
   return fieldValues === 'all' || !fieldValues;
 };
