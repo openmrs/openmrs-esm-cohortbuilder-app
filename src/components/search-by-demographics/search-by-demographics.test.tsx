@@ -188,6 +188,19 @@ describe('searching by an age of 0', () => {
     expect(description).toBe('All Patients with maximum age of 0 years that are alive');
   });
 
+  it('accepts a minimum age of 0 and explains why a negative one is invalid', async () => {
+    const user = userEvent.setup();
+    render(<SearchByDemographics onSubmit={vi.fn()} />);
+    const minAgeInput = screen.getByTestId('minAge');
+
+    await user.type(minAgeInput, '0');
+    expect(screen.queryByText("The age can't be less than 0")).not.toBeInTheDocument();
+
+    await user.clear(minAgeInput);
+    await user.type(minAgeInput, '-1');
+    expect(screen.getByText("The age can't be less than 0")).toBeInTheDocument();
+  });
+
   it('keeps a minimum age of 0 in an age range', () => {
     const { query } = getQueryDetails({ ...baseDemographics, minAge: 0, maxAge: 2 });
 

@@ -71,7 +71,7 @@
   "males": "Male",
   "manageCohorts": "Manage Cohorts",
   "maxAgeIsNotValid": "The age must be less than 200",
-  "minAgeIsNotValid": "The age must be greater than 0",
+  "minAgeIsNotValid": "The age can't be less than 0",
   "mostRecentEncounter": "Most Recent Encounter",
   "name": "Name",
   "nextPage": "Next page",
