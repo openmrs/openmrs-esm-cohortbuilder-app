@@ -1,12 +1,5 @@
-import { getSyncLifecycle } from '@openmrs/esm-framework';
-import clearSearchHistoryModalComponent from './components/search-history/search-history-options/clear-search-history.modal';
-import clearItemFromSearchHistoryModalComponent from './components/search-history/search-history-options/clear-item-from-search-history.modal';
+import { getAsyncLifecycle, getSyncLifecycle } from '@openmrs/esm-framework';
 import cohortBuilderAdminPageCardLinkComponent from './cohort-builder-admin-link.component';
-import cohortBuilderComponent from './cohort-builder.component';
-import deleteCohortModalComponent from './components/saved-cohorts/saved-cohorts-options/delete-cohort.modal';
-import deleteQueryModalComponent from './components/saved-queries/saved-queries-options/delete-query.modal';
-import saveCohortModalComponent from './components/search-history/search-history-options/save-cohort.modal';
-import saveQueryModalComponent from './components/search-history/search-history-options/save-query.modal';
 
 const moduleName = '@openmrs/esm-cohort-builder-app';
 
@@ -19,18 +12,36 @@ export const importTranslation = require.context('../translations', false, /.jso
 
 export function startupApp() {}
 
-export const cohortBuilder = getSyncLifecycle(cohortBuilderComponent, options);
+export const cohortBuilder = getAsyncLifecycle(() => import('./cohort-builder.component'), options);
 
 export const cohortBuilderAdminPageCardLink = getSyncLifecycle(cohortBuilderAdminPageCardLinkComponent, options);
 
-export const clearItemFromSearchHistoryModal = getSyncLifecycle(clearItemFromSearchHistoryModalComponent, options);
+export const clearItemFromSearchHistoryModal = getAsyncLifecycle(
+  () => import('./components/search-history/search-history-options/clear-item-from-search-history.modal'),
+  options,
+);
 
-export const clearSearchHistoryModal = getSyncLifecycle(clearSearchHistoryModalComponent, options);
+export const clearSearchHistoryModal = getAsyncLifecycle(
+  () => import('./components/search-history/search-history-options/clear-search-history.modal'),
+  options,
+);
 
-export const deleteCohortModal = getSyncLifecycle(deleteCohortModalComponent, options);
+export const deleteCohortModal = getAsyncLifecycle(
+  () => import('./components/saved-cohorts/saved-cohorts-options/delete-cohort.modal'),
+  options,
+);
 
-export const deleteQueryModal = getSyncLifecycle(deleteQueryModalComponent, options);
+export const deleteQueryModal = getAsyncLifecycle(
+  () => import('./components/saved-queries/saved-queries-options/delete-query.modal'),
+  options,
+);
 
-export const saveCohortModal = getSyncLifecycle(saveCohortModalComponent, options);
+export const saveCohortModal = getAsyncLifecycle(
+  () => import('./components/search-history/search-history-options/save-cohort.modal'),
+  options,
+);
 
-export const saveQueryModal = getSyncLifecycle(saveQueryModalComponent, options);
+export const saveQueryModal = getAsyncLifecycle(
+  () => import('./components/search-history/search-history-options/save-query.modal'),
+  options,
+);
