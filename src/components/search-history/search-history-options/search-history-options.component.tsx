@@ -50,7 +50,7 @@ const createCohortFromSearchItem = async (
       isLowContrast: true,
       subtitle: t('cohortSaved', 'Cohort created successfully'),
     });
-    mutate(savedCohortsKey);
+    mutate((key) => typeof key === 'string' && key.startsWith(savedCohortsKey));
   } catch (error) {
     showSnackbar({
       title: t('errorCreatingCohort', 'Error creating the cohort'),
@@ -113,7 +113,7 @@ const SearchHistoryOptions: React.FC<SearchHistoryOptions> = ({ searchItem, upda
         isLowContrast: true,
         subtitle: 'the query is saved',
       });
-      mutate(savedQueriesKey);
+      mutate((key) => typeof key === 'string' && key.startsWith(savedQueriesKey));
     } catch (error) {
       showSnackbar({
         title: t('queryDeleteError', 'Error saving the query'),
