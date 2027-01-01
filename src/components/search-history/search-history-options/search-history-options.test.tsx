@@ -188,7 +188,8 @@ describe('Test the search history options', () => {
 
     expect(mockCreateQuery).toHaveBeenCalled();
     expect(mockShowSnackbar).toHaveBeenCalledWith(expect.objectContaining({ kind: 'success' }));
-    expect(mockMutate).toHaveBeenCalledWith(savedQueriesKey);
+    const [revalidates] = mockMutate.mock.lastCall;
+    expect(revalidates(savedQueriesKey)).toBe(true);
   });
 
   it('should confirm the save without waiting for the saved cohorts list to refresh', async () => {
@@ -206,6 +207,7 @@ describe('Test the search history options', () => {
 
     expect(mockCreateCohort).toHaveBeenCalled();
     expect(mockShowSnackbar).toHaveBeenCalledWith(expect.objectContaining({ kind: 'success' }));
-    expect(mockMutate).toHaveBeenCalledWith(savedCohortsKey);
+    const [revalidates] = mockMutate.mock.lastCall;
+    expect(revalidates(savedCohortsKey)).toBe(true);
   });
 });

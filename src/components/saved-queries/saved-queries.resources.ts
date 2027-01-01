@@ -1,19 +1,15 @@
 import { useMemo } from 'react';
-import useSWR from 'swr';
-import { type FetchResponse, openmrsFetch, restBaseUrl } from '@openmrs/esm-framework';
+import { type FetchResponse, openmrsFetch, restBaseUrl, useOpenmrsFetchAll } from '@openmrs/esm-framework';
 import type { DefinitionDataRow, Response } from '../../types';
 
-/** SWR key for the saved queries list, so other components can revalidate it after saving a query. */
+/** URL of the saved queries list. Other components revalidate the SWR keys that start with it after saving a query. */
 export const savedQueriesKey = `${restBaseUrl}/reportingrest/dataSetDefinition?v=full`;
 
 export function useQueries() {
-  const { data, error, isLoading, mutate } = useSWR<{ data: { results: Array<Response> } }, Error>(
-    savedQueriesKey,
-    openmrsFetch,
-  );
+  const { data, error, isLoading, mutate } = useOpenmrsFetchAll<Response>(savedQueriesKey);
 
   const mappedQueries: Array<DefinitionDataRow> = useMemo(() => {
-    return data?.data?.results?.map((query) => ({
+    return data?.map((query) => ({
       id: query.uuid,
       name: query.name.replace('[AdHocDataExport]', ''),
       description: query.description,
